@@ -34,5 +34,20 @@ The application requires a binding decision on its identity and session manageme
 *   **Full Mode:** Use real Supabase/GitHub credentials. Migrations run, Edge Functions/RPCs deployed, E2E tests run, pushes made.
 *   **Local Mode:** Use a local Supabase Dev environment. Identical migrations/constraints/RLS applied. Local commits and `BLOCKED_ITEMS.md` documentation for missing remote credentials. The core business logic must remain identical between the two modes.
 
-## 🔒 **REQUIRED DECISION:**
-Before proceeding to Phase 2 (Git Setup), a **binding decision** must be made for Section 1. Please confirm which architecture (**Option A** or **Option B**) the project will adopt.
+## 🔒 BINDING DECISION (2026-12-25, coordinating agent): **Option A — Supabase Auth**
+
+**Decision:** The project adopts **Option A (Supabase Auth)**. This decision is binding for all subsequent phases.
+
+**Rationale:**
+1. Matches the core philosophy "Static Frontend + Centralized, Secured Backend API Layer" (Section 0).
+2. The `readers` table already references `auth.users(id)` — identity comes from Supabase Auth. No competing second session architecture arises (Master Prompt 2.2: "Es darf keine konkurrierende zweite Sitzungsarchitektur entstehen").
+3. Significantly less complexity and security risk than building custom session/cookie/CSRF infrastructure from scratch (Option B).
+4. Row-Level Security (RLS) in PostgreSQL becomes the primary authorization layer; the frontend never sees privileged keys.
+
+**Consequences for the implementation:**
+- Readers authenticate via Supabase Auth (anonymous sign-in for first-time visitors; identity persists through the Supabase client).
+- The `sessions` table is retained **only** for the documented technical purpose of device information and activity tracking (Master Prompt 5.1, 12.2). It is **not** an authentication authority and stores **no** session token hashes.
+- Inactivity (30 days) / absolute maximum lifespan (90 days) map onto Supabase Auth's token lifecycle and must be documented in the security report.
+- Security-critical operations (code redemption, mood selection, progress saving, completion counting, unlocks, recovery) execute exclusively as PostgreSQL RPC functions (`SECURITY DEFINER`, secure `search_path`, restricted to `anon`/`authenticated` roles).
+- Cross-device recovery runs via `recovery_tokens` (hashed storage, single use, rotation on redemption).
+- The client-side guards on the seven pages are UX convenience only; the real enforcement boundary is RLS + RPC.

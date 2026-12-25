@@ -41,3 +41,21 @@ The system requires 19 core models to enforce data integrity and function logic:
 
 ## Dependencies
 *   **Next Steps:** Finalize the architectural decision on the Authentication/Session layer in `ARCHITECTURE.md`.
+
+## Component Classification (Phase 1 → ongoing, updated 2026-12-25)
+
+| Component | Classification | Note |
+|---|---|---|
+| `INVENTORY.md` | Behalten | Living document, extended by status section |
+| `ARCHITECTURE.md` | Anpassen | Binding decision Option A (Supabase Auth) recorded 2026-12-25 |
+| `PROGRESS.md` | Neu entwickeln | Phase tracking per Master Prompt Kap. 23 |
+| `BLOCKED_ITEMS.md` | Neu entwickeln | Missing credentials/content per Kap. 0.3 |
+| `migrations/001_initial_schema.sql` | Ersetzen | Not executable as-is (FK ordering: sessions→story_variants→audio_variants circular); access_codes stored plaintext codes; reading_progress lacked revision. DB-Agent restructures into ordered migration set. |
+| `stories/Storynew.txt` | Behalten (unverändert) | Original; must stay unchanged per Master Prompt 10.1. Story-Agent secures hash + backup. |
+| `stories/Story 1 - 1..5.txt` | Anpassen | All five are byte-identical copies of Storynew.txt (verified via MD5). They represent ONE source text, not five variants. Missing variants must be documented, never auto-generated (10.3). |
+| Legacy story engine / weighting / QR functions | Entfernen (N/A) | Repository is a clean rebuild; no legacy code exists in the working tree. Finding documented in PROGRESS.md Phase 3. |
+| Frontend (7 pages) | Neu entwickeln | Entwicklungs-Agent builds static ES6-module skeleton (Phases 6–12). |
+| Intro video, MP3 audio | Fehlend | Documented in BLOCKED_ITEMS.md (B-003, B-004); substitutes used per 5.2, audio out of scope per Kap. 13. |
+
+## Open Blockers
+See `BLOCKED_ITEMS.md`. Most significant: no Supabase credentials (B-001) → local mode with PGlite until provided; only one real story source text exists (B-002).
